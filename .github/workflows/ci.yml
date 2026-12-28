@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # 24 is what the deployed images run; 26 is next.
+        # 24 is what the Cloudron image runs; 26 is next.
         node-version: [24, 26]
     steps:
       - uses: actions/checkout@v7
