@@ -278,7 +278,7 @@ changes against live HTML, never against the file you edited.
 |------|---------|
 | `eleventy.config.js` | Eleventy configuration, plugins, filters, collections, post-build hooks |
 | `tailwind.config.js` | Tailwind CSS configuration (colors, typography) |
-| `postcss.config.js` | PostCSS pipeline (Tailwind, autoprefixer) |
+| `css/tailwind.css` | Tailwind v4 entry point. Emitted without cascade layers on purpose: read its header comment before adding `@layer` or changing the imports |
 | `package.json` | Dependencies, scripts (`build`, `dev`, `build:css`) |
 
 #### Data Files (_data/)
@@ -629,7 +629,7 @@ Bridgy reads this content when syndicating to Bluesky/Mastodon. Interaction type
 
 ### CSS
 
-- **Tailwind CSS** for all styling
+- **Tailwind CSS v4** for all styling, configured in `tailwind.config.js` (loaded with `@config`)
 - **Dark mode:** `dark:` variants, controlled by `.dark` class on `<html>`
 - **Custom color palette:** `primary` (blue) and `surface` (neutral)
 - **Typography plugin:** `prose` classes for content rendering

@@ -38,25 +38,7 @@ export default {
     "./_includes/**/*.njk",
     "./content/**/*.md",
     "./lib/**/*.js",
-  ],
-  // Composition container tokens (site builder Phase 1) are constructed
-  // dynamically in lib/render-composition.mjs (`comp-${node.as}` etc.), so the
-  // content scanner never sees the full class names. Safelist the closed
-  // vocabulary so the @layer components rules in css/tailwind.css survive
-  // tree-shaking. Keep in sync with containerClasses().
-  safelist: [
-    "comp-stack",
-    "comp-columns",
-    "comp-cols-2-1",
-    "comp-gap-tight",
-    "comp-gap-normal",
-    "comp-gap-loose",
-    "comp-w-narrow",
-    "comp-w-default",
-    "comp-w-wide",
-    "comp-sticky",
-    "comp-main",
-    "comp-complementary",
+    "./js/**/*.js",
   ],
   darkMode: "class",
   theme: {
@@ -97,6 +79,11 @@ export default {
         DEFAULT: theme("colors.focus"),
         ...theme("colors"),
       }),
+      // v4 shifted these scales by one step (its shadow-sm is v3's shadow).
+      // Keep v3's values so existing class names look the same.
+      boxShadow: { sm: "0 1px 2px 0 rgb(0 0 0 / 0.05)" },
+      borderRadius: { sm: "0.125rem" },
+      blur: { sm: "4px" },
       fontFamily: {
         sans: "var(--font-sans)",
         serif: "var(--font-serif)",
