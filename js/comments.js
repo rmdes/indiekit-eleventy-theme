@@ -273,11 +273,21 @@ document.addEventListener("alpine:init", () => {
       }
     },
 
-    signOut() {
-      document.cookie =
-        "comment_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      this.user = null;
-      this.showStatus("Signed out", "info");
+    async signOut() {
+      // Only the server can delete this cookie, as scripts can't see it
+      try {
+        const res = await fetch("/comments/api/sign-out", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: "{}",
+        });
+        if (!res.ok) throw new Error(res.statusText);
+        this.user = null;
+        this.showStatus("Signed out", "info");
+      } catch {
+        this.showStatus("Failed to sign out", "error");
+      }
     },
 
     showStatus(message, type = "info") {
