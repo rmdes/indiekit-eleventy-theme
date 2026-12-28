@@ -31,7 +31,8 @@ eleventyImport:
     <item>
       <title>{{ post.data.title | default(post.content | ogDescription(80)) | escape }} [updated]</title>
       <link>{{ absolutePostUrl }}</link>
-      <guid isPermaLink="false">{{ absolutePostUrl }}#updated-{{ post.data.updated | dateToRfc822 }}</guid>
+      {#- plugin-rss v4 writes "+0000" where v2 wrote "GMT"; a changed guid makes readers show every item as new #}
+      <guid isPermaLink="false">{{ absolutePostUrl }}#updated-{{ post.data.updated | dateToRfc822 | replace("+0000", "GMT") }}</guid>
       <pubDate>{{ post.data.updated | dateToRfc822 }}</pubDate>
       <description>{{ post.content | htmlToAbsoluteUrls(absolutePostUrl) | escape }}</description>
       {%- if postImage and postImage != "" and (postImage | length) > 10 %}
