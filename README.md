@@ -278,7 +278,6 @@ indiekit-eleventy-theme/
 ├── *.njk                    # Page templates (blog, about, cv, etc.)
 ├── eleventy.config.js       # Eleventy configuration
 ├── tailwind.config.js       # Tailwind configuration
-├── postcss.config.js        # PostCSS pipeline
 └── package.json             # Dependencies and scripts
 ```
 

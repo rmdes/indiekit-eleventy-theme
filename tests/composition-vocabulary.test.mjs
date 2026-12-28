@@ -2,9 +2,8 @@
  * Sync guard for the Phase-1 closed token vocabulary (spec §2.3).
  *
  * containerClasses() builds class names dynamically (`comp-${node.as}` etc.),
- * so Tailwind's content scanner cannot see them. Every token therefore must
- * be (a) safelisted in tailwind.config.js — or the @layer components rules
- * are tree-shaken out of style.css — and (b) defined in css/tailwind.css.
+ * so a missing rule is easy to overlook. Every token must be defined in
+ * css/tailwind.css, where plain rules are always emitted.
  *
  * Tokens are derived from containerClasses() itself, so adding a new token
  * to the renderer without wiring up the CSS side fails this test.
@@ -39,14 +38,12 @@ test("Phase-1 vocabulary covers the expected 12 tokens", () => {
   assert.equal(tokens.length, 12, `derived tokens: ${tokens.join(", ")}`);
 });
 
-test("every vocabulary token is safelisted in tailwind.config.js", () => {
-  const config = read("../tailwind.config.js");
-  for (const token of tokens) {
-    assert.ok(
-      config.includes(`"${token}"`),
-      `"${token}" missing from the tailwind.config.js safelist — without it the .${token} rule is tree-shaken out of style.css`,
-    );
-  }
+test("css/tailwind.css stays free of native cascade layers", () => {
+  // critical.css and theme.css are unlayered, so they would override any
+  // @layer rule on every page. Only the theme variables may be layered.
+  const css = read("../css/tailwind.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(css, /@layer\b/);
+  assert.doesNotMatch(css, /@import\s+"tailwindcss"/);
 });
 
 test("every vocabulary token has a rule in css/tailwind.css", () => {
@@ -60,7 +57,7 @@ test("every vocabulary token has a rule in css/tailwind.css", () => {
 });
 
 // Role-marker tokens deliberately WITHOUT a CSS rule — pure semantic anchors,
-// not layout: do not "fix" them by adding styles or safelist entries.
+// not layout: do not "fix" them by adding styles.
 const UNSTYLED_ROLE_TOKENS = new Set([
   "comp-root",
   "comp-region",
