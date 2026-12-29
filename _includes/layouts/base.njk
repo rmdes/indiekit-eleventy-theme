@@ -177,19 +177,22 @@
     // Apply theme immediately to prevent flash
     (function() {
       // Mode resolution: explicit user choice in localStorage wins; otherwise
-      // let CSS @media (prefers-color-scheme) decide.
+      // follow the OS, including when it changes while the page is open.
       //
-      // Why both .dark AND .light classes: theme.css emits the dark @media
-      // block scoped to :root:not(.light), so when a user on a dark-OS toggles
-      // the site to light, the .light class blocks the @media override.
-      // Without this, light text would render on light background.
-      const theme = localStorage.getItem('theme');
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else if (theme === 'light') {
-        document.documentElement.classList.add('light');
+      // .dark is needed even when the OS is already dark: theme.css follows the
+      // OS on its own, but Tailwind's dark: styles only apply under .dark.
+      //
+      // .light blocks theme.css's dark @media block (scoped to :root:not(.light))
+      // when the user picks light on a dark OS.
+      const osDark = window.matchMedia('(prefers-color-scheme: dark)');
+      function applyTheme() {
+        const saved = localStorage.getItem('theme');
+        const { classList } = document.documentElement;
+        classList.toggle('dark', saved ? saved === 'dark' : osDark.matches);
+        classList.toggle('light', saved === 'light');
       }
-      // else: no class, CSS @media handles OS preference
+      applyTheme();
+      osDark.addEventListener('change', applyTheme);
     })();
   </script>
   <a href="#main-content" class="skip-link">Skip to main content</a>
