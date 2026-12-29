@@ -59,7 +59,7 @@ eleventyImport:
   {# Activity pages — only show when their plugin backend is available #}
   {% set hasActivityPages = (funkwhaleActivity and funkwhaleActivity.source == "indiekit") or
         (githubActivity and githubActivity.source != "error") or
-        (lastfmActivity and lastfmActivity.source == "indiekit") or
+        (lastfmActivity and (lastfmActivity.source == "indiekit" or lastfmActivity.source == "archive")) or
         (newsActivity and newsActivity.source == "indiekit") or
         (youtubeChannel and youtubeChannel.source == "indiekit") or
         (blogrollStatus and blogrollStatus.source == "indiekit") or
@@ -98,7 +98,7 @@ eleventyImport:
         <p class="text-fg-muted mt-2">GitHub activity</p>
       </li>
       {% endif %}
-      {% if lastfmActivity and lastfmActivity.source == "indiekit" %}
+      {% if lastfmActivity and (lastfmActivity.source == "indiekit" or lastfmActivity.source == "archive") %}
       <li class="h-entry post-card">
         <div class="post-header">
           <h3 class="text-xl font-semibold">

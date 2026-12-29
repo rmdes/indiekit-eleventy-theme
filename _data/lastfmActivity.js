@@ -1,13 +1,19 @@
 /**
  * Last.fm Activity Data
- * Fetches from Indiekit's endpoint-lastfm public API
+ * Fetches from Indiekit's endpoint-lastfm public API. On a site where that
+ * plugin is off, uses what was saved before, if anything.
  */
+import { existsSync, readFileSync } from "node:fs";
+
 import { dataLog } from "../lib/log.js";
 
 import { cachedFetch } from "../lib/data-fetch.js";
+import loadedPlugins from "./loadedPlugins.js";
 
 const INDIEKIT_URL = process.env.SITE_URL || "https://example.com";
 const LASTFM_USERNAME = process.env.LASTFM_USERNAME || "";
+// { until, stats, scrobbles, loved }, each as the plugin's API gave them
+const ARCHIVE = process.env.LASTFM_ARCHIVE || "/app/data/content/_data/lastfm-archive.json";
 
 /**
  * Fetch from Indiekit's public Last.fm API endpoint
@@ -32,6 +38,17 @@ async function fetchFromIndiekit(endpoint) {
 
 export default async function () {
   try {
+    if (!loadedPlugins().lastfm && existsSync(ARCHIVE)) {
+      dataLog("[lastfmActivity] Plugin is off, using the archive");
+      return {
+        nowPlaying: null,
+        ...JSON.parse(readFileSync(ARCHIVE, "utf8")),
+        username: LASTFM_USERNAME,
+        profileUrl: LASTFM_USERNAME ? `https://www.last.fm/user/${LASTFM_USERNAME}` : null,
+        source: "archive",
+      };
+    }
+
     dataLog("[lastfmActivity] Fetching Last.fm data...");
 
     // Fetch all data from Indiekit API
