@@ -14,7 +14,7 @@
  * (avoids the inline-factory-inside-<is-land> hydration race).
  */
 document.addEventListener("alpine:init", () => {
-  Alpine.data("listeningWidget", () => ({
+  Alpine.data("listeningWidget", (hasLastfm) => ({
     loading: true,
     fwNow: null, // Funkwhale now-playing object (only when status === 'now-playing')
     lfmNow: null, // Last.fm now-playing object
@@ -37,8 +37,8 @@ document.addEventListener("alpine:init", () => {
         const [fwNp, fwList, lfmNp, lfmScrob] = await Promise.all([
           fetch("/funkwhaleapi/api/now-playing").then((r) => (r.ok ? r.json() : null)).catch(() => null),
           fetch("/funkwhaleapi/api/listenings?limit=2").then((r) => (r.ok ? r.json() : null)).catch(() => null),
-          fetch("/lastfmapi/api/now-playing").then((r) => (r.ok ? r.json() : null)).catch(() => null),
-          fetch("/lastfmapi/api/scrobbles?limit=2").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          hasLastfm && fetch("/lastfmapi/api/now-playing").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          hasLastfm && fetch("/lastfmapi/api/scrobbles?limit=2").then((r) => (r.ok ? r.json() : null)).catch(() => null),
         ]);
         this.fwNow = fwNp && fwNp.status === "now-playing" ? fwNp : null;
         this.lfmNow = lfmNp && lfmNp.status === "now-playing" ? lfmNp : null;

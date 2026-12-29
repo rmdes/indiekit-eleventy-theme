@@ -311,7 +311,7 @@ All `_data/*.js` files are ESM modules that export functions returning data obje
 | `githubActivity.js` | Indiekit `/githubapi/api/*` or GitHub API | GitHub commits, stars, featured repos |
 | `githubRepos.js` | GitHub API | Starred repositories for sidebar |
 | `funkwhaleActivity.js` | Indiekit Funkwhale plugin API | Listening activity |
-| `lastfmActivity.js` | Indiekit Last.fm plugin API | Scrobbles, loved tracks |
+| `lastfmActivity.js` | Indiekit Last.fm plugin API, or `content/_data/lastfm-archive.json` where the plugin is off | Scrobbles, loved tracks |
 | `youtubeChannel.js` | YouTube Data API v3 | Channel info, latest videos, live status |
 | `blueskyFeed.js` | Bluesky AT Protocol API | Recent Bluesky posts for sidebar |
 | `mastodonFeed.js` | Mastodon API | Recent Mastodon posts for sidebar |
