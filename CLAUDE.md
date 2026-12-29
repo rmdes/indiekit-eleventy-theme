@@ -345,7 +345,7 @@ Most plugin-dependent data files:
 | `blog-sidebar.njk` | Sidebar for blog/post pages (recent posts, categories) |
 | `h-card.njk` | Microformat2 h-card for author identity |
 | `reply-context.njk` | Displays reply-to/like-of/repost-of/bookmark-of context with h-cite |
-| `webmentions.njk` | Renders likes, reposts, replies from webmention.io + conversations API, with threaded owner replies |
+| `webmentions.njk` | Renders likes, reposts, replies from `webmentions` (one source per site, `lib/responses.js`), with threaded owner replies |
 | `empty-collection.njk` | Fallback message when a post type collection is empty |
 
 #### Sections (_includes/components/sections/)
@@ -460,7 +460,6 @@ Page templates in the root directory:
 | `@11ty/eleventy-plugin-syntaxhighlight` | Syntax highlighting for code blocks |
 | `@11ty/eleventy-img` | Automatic image optimization (webp, lazy loading) |
 | `eleventy-plugin-embed-everything` | Auto-embed YouTube, Vimeo, Mastodon, Bluesky, Spotify |
-| `@chrisburnell/eleventy-cache-webmentions` | Build-time webmention caching |
 | `@quasibit/eleventy-plugin-sitemap` | Sitemap generation |
 | `html-minifier-terser` | HTML minification (production only) |
 | `pagefind` | Search indexing (post-build via eleventy.after hook) |
@@ -538,10 +537,10 @@ operator's face on every site's cards.
 
 #### Webmentions & Interactions
 
-- Build-time caching via `@chrisburnell/eleventy-cache-webmentions`
-- Client-side real-time fetching via `/js/webmentions.js` from three APIs:
-  - `/webmentions/api/mentions` — IndieWeb webmentions (webmention.io)
-  - `/conversations/api/mentions` — Mastodon/Bluesky/AP interactions (conversations plugin)
+- Build-time data in `_data/webmentions.js`
+- Client-side real-time fetching via `/js/webmentions.js`, from one source per site (`lib/responses.js`) and the comments API. **Never merge two sources in the theme**: the conversations plugin does it, with moderation.
+  - `/conversations/api/responses` — everything, webmentions included, on a site with the conversations plugin
+  - `/webmentions/api/mentions` — webmentions only, on a site without it
   - `/comments/api/comments` — Native authenticated comments (comments plugin)
 - Displays likes, reposts, replies with avatars and platform badges
 - **Owner reply threading** — owner replies appear nested under parent interactions with amber Author badge
@@ -559,7 +558,7 @@ Reply routing is provenance-aware, using a two-level mapping:
 
 The mapping is configurable via the comments plugin `replyTargets` option. Default routes mastodon/activitypub via the AP syndicator (self-hosted), bluesky via the Bluesky syndicator. Users without a self-hosted AP server can override to route mastodon → external Mastodon account.
 
-Build-time reply buttons get a `data-platform` from URL heuristics as fallback. At runtime, `enrichBuildTimeBadges()` upgrades to NodeInfo-resolved platform from the conversations API.
+Reply cards get their `data-platform` at build time from the conversations plugin (resolved with NodeInfo), and from URL heuristics on a site without it.
 
 Reply paths:
 - **Fediverse replies (mastodon/activitypub)** — `POST /micropub` with `mp-syndicate-to` for the AP syndicator (configurable via `replyTargets`)
@@ -742,7 +741,7 @@ export default async function () {
 ### Debugging Webmentions
 
 1. **Check build-time cache:** Look at `webmention-debug.njk` page
-2. **Check client-side fetch:** Open browser console, check for fetch requests to `/webmentions/api/mentions`
+2. **Check client-side fetch:** Open browser console, check for fetch requests to the address in `data-api` (`lib/responses.js`)
 3. **Verify target URL:** Webmentions must match exact URL (with or without trailing slash)
 4. **Check legacy URLs:** Verify `urlAliases` data includes old URLs if needed
 

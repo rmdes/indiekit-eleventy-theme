@@ -522,7 +522,7 @@ The theme supports threaded owner replies on all interaction types: IndieWeb web
 Visitor interaction (Mastodon reply, Bluesky like, webmention, native comment)
     │
     v
-Conversations API (/conversations/api/mentions)
+Conversations API (/conversations/api/responses)
     │ Enriches response with owner replies from posts collection
     │ Adds is_owner: true + parent_url for threading
     v
@@ -547,7 +547,7 @@ Threaded display:
 
 | File | Role |
 |------|------|
-| `js/webmentions.js` | Fetches interactions from 3 APIs (webmentions, conversations, comments), deduplicates, renders, and threads owner replies |
+| `js/webmentions.js` | Fetches responses from the site's one source (`lib/responses.js`), renders them, and threads owner replies |
 | `js/comments.js` | Alpine.js component for native comment form, IndieAuth flow, and inline reply UI |
 | `_includes/components/webmentions.njk` | Server-side template with `data-wm-url` attributes and `wm-owner-reply-slot` divs for threading |
 

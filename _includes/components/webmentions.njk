@@ -3,13 +3,14 @@
 {# Also checks legacy URLs from micro.blog and old blog for historical webmentions #}
 {# Client-side JS supplements build-time data with real-time fetches #}
 
-{% set mentions = webmentions | webmentionsForUrl(page.url, urlAliases, conversationMentions) %}
+{% set mentions = webmentions | webmentionsForUrl(page.url, urlAliases) %}
 {% set absoluteUrl = site.url + page.url %}
 {% set buildTimestamp = "" | timestamp %}
 
 {# Data container for client-side JS to fetch new webmentions #}
 <div data-webmentions
      data-target="{{ absoluteUrl }}"
+     data-api="{{ responsesApi }}"
      data-domain="{{ site.webmentions.domain }}"
      data-buildtime="{{ buildTimestamp }}"
      class="hidden"></div>
@@ -122,6 +123,7 @@
       <li class="p-4 bg-surface-50 dark:bg-surface-800 rounded-lg border border-border shadow-sm"
           data-wm-url="{{ reply.url }}"
           data-wm-source="{{ reply['wm-source'] if reply['wm-source'] else '' }}"
+          data-platform="{{ reply.platform | default('', true) }}"
           data-author-url="{{ reply.author.url }}">
         <div class="flex gap-3">
           <a href="{{ reply.author.url }}" target="_blank" rel="noopener">
@@ -163,6 +165,7 @@
             {% elif 'fed.brid.gy' in replySource %}
               {% set buildPlatform = 'activitypub' %}
             {% endif %}
+            {% set buildPlatform = reply.platform or buildPlatform %}
             <button class="wm-reply-btn hidden text-xs text-primary-600 dark:text-primary-400 hover:underline mt-2"
                     data-reply-url="{{ reply.url }}"
                     data-platform="{{ buildPlatform }}">

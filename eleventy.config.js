@@ -1,5 +1,4 @@
 import { EleventyRenderPlugin } from "@11ty/eleventy";
-import pluginWebmentions from "@chrisburnell/eleventy-cache-webmentions";
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import embedEverything from "eleventy-plugin-embed-everything";
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
@@ -29,6 +28,7 @@ import registerTextFilters from "./lib/text-filters.mjs";
 import { embedInfo } from "./lib/embed-providers.mjs";
 import matter from "gray-matter";
 import { generateMarkdownForAgents } from "./lib/markdown-agents.mjs";
+import { responsesTo } from "./lib/responses.js";
 import { createHash, createHmac, randomUUID } from "crypto";
 import { createRequire } from "module";
 import { execFileSync } from "child_process";
@@ -1009,14 +1009,6 @@ export default function (eleventyConfig) {
   // restarts this watcher on a real content change. Re-adding them here would
   // reinstate the double build.
 
-  // Webmentions plugin configuration
-  const wmDomain = siteUrl.replace("https://", "").replace("http://", "");
-  eleventyConfig.addPlugin(pluginWebmentions, {
-    domain: siteUrl,
-    feed: `http://127.0.0.1:8080/webmentions/api/mentions?per-page=10000`,
-    key: "children",
-  });
-
   // Date formatting filter
   // Memoized: same dates repeat across pages (sidebars, pagination, feeds)
   // 16,935 calls → unique dates are ~2,350 (one per post)
@@ -1249,33 +1241,8 @@ export default function (eleventyConfig) {
 
   // Webmention filters - with legacy URL support
   // This filter checks both current URL and any legacy URLs from redirects
-  // Merges webmentions + conversations with deduplication (conversations first)
-  eleventyConfig.addFilter("webmentionsForUrl", function (webmentions, url, urlAliases, conversationMentions = []) {
+  eleventyConfig.addFilter("webmentionsForUrl", function (webmentions, url, urlAliases) {
     if (!url) return [];
-
-    // Merge conversations + webmentions with deduplication
-    const seen = new Set();
-    const merged = [];
-
-    // Add conversations first (richer metadata)
-    for (const item of conversationMentions) {
-      const key = item['wm-id'] || item.url;
-      if (key && !seen.has(key)) {
-        seen.add(key);
-        merged.push(item);
-      }
-    }
-
-    // Add webmentions (skip duplicates)
-    if (webmentions) {
-      for (const item of webmentions) {
-        const key = item['wm-id'];
-        if (!key || seen.has(key)) continue;
-        if (item.url && seen.has(item.url)) continue;
-        seen.add(key);
-        merged.push(item);
-      }
-    }
 
     // Build list of all URLs to check (current + legacy)
     const urlsToCheck = new Set();
@@ -1307,22 +1274,7 @@ export default function (eleventyConfig) {
       urlsToCheck.add(`${siteUrl}${contentUrl}`.replace(/\/$/, ""));
     }
 
-    // Filter merged data matching any of our URLs
-    const matched = merged.filter((wm) => urlsToCheck.has(wm["wm-target"]));
-
-    // Deduplicate cross-source: same author + same interaction type = same mention
-    // (webmention.io and conversations API may both report the same like/reply)
-    const deduped = [];
-    const authorActions = new Set();
-    for (const wm of matched) {
-      const authorUrl = wm.author?.url || wm.url || "";
-      const action = wm["wm-property"] || "mention";
-      const key = `${authorUrl}::${action}`;
-      if (authorActions.has(key)) continue;
-      authorActions.add(key);
-      deduped.push(wm);
-    }
-    return deduped;
+    return responsesTo(webmentions, [...urlsToCheck]);
   });
 
   eleventyConfig.addFilter("webmentionsByType", function (mentions, type) {
