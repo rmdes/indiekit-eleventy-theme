@@ -358,7 +358,7 @@ function interactionsApp() {
     filterType: 'all',
     currentPage: 1,
     displayPerPage: 20,
-    fetchPerPage: 200,
+    fetchPerPage: 1000,
     refreshInterval: null,
 
     get likes() {
@@ -433,62 +433,30 @@ function interactionsApp() {
       this.error = null;
 
       try {
-        // Fetch all available webmentions by paging through the APIs
-        let allWm = [];
-        let allConv = [];
-        let wmPage = 0;
-        let wmDone = false;
-        let wmConfigured = true;
-
-        // Fetch all pages from both APIs
-        while (!wmDone) {
-          const [wmResult, convResult] = await Promise.allSettled([
-            fetch(`/webmentions/api/mentions?per-page=${this.fetchPerPage}&page=${wmPage}`).then(r => {
-              if (r.status === 404) return { children: [], notConfigured: true };
-              if (!r.ok) throw new Error(`HTTP ${r.status}`);
-              return r.json();
-            }),
-            fetch(`/conversations/api/mentions?per-page=${this.fetchPerPage}&page=${wmPage}`).then(r => {
-              if (!r.ok) return { children: [] };
-              return r.json();
-            }).catch(() => ({ children: [] })),
-          ]);
-
-          const wmData = wmResult.status === 'fulfilled' ? wmResult.value : { children: [] };
-          const convData = convResult.status === 'fulfilled' ? convResult.value : { children: [] };
-
-          if (wmData.notConfigured) wmConfigured = false;
-
-          allWm = allWm.concat(wmData.children || []);
-          allConv = allConv.concat(convData.children || []);
-
-          // Stop if both APIs returned fewer than a full page
-          const wmCount = (wmData.children || []).length;
-          const convCount = (convData.children || []).length;
-          if (wmCount < this.fetchPerPage && convCount < this.fetchPerPage) {
-            wmDone = true;
-          } else {
-            wmPage++;
-            // Safety cap to prevent infinite loops
-            if (wmPage > 20) wmDone = true;
+        // Fetch all, page by page. An answer shorter than a page is the last one.
+        const children = [];
+        for (let page = 0; page <= 20; page++) {
+          const response = await fetch(`{{ responsesApi }}?per-page=${this.fetchPerPage}&page=${page}`);
+          if (response.status === 404) {
+            this.notConfigured = true;
+            return;
           }
-        }
-
-        if (!wmConfigured && allConv.length === 0) {
-          this.notConfigured = true;
-          return;
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const feed = await response.json();
+          children.push(...(feed.children || []));
+          if ((feed.children || []).length < this.fetchPerPage) break;
         }
         this.notConfigured = false;
 
-        const merged = this.mergeAndDeduplicate(allWm, allConv);
+        for (const item of children) item.platform ||= this.detectPlatform(item);
 
-        merged.sort((a, b) => {
+        children.sort((a, b) => {
           const dateA = new Date(a.published || a['wm-received'] || 0);
           const dateB = new Date(b.published || b['wm-received'] || 0);
           return dateB - dateA;
         });
 
-        this.webmentions = merged;
+        this.webmentions = children;
         if (!silent) this.currentPage = 1;
       } catch (err) {
         this.error = `Failed to load webmentions: ${err.message}`;
@@ -509,51 +477,6 @@ function interactionsApp() {
           authorUrl.includes('fosstodon.') || authorUrl.includes('hachyderm.') || authorUrl.includes('infosec.exchange') ||
           authorUrl.includes('pleroma.') || authorUrl.includes('misskey.') || authorUrl.includes('pixelfed.')) return 'mastodon';
       return 'webmention';
-    },
-
-    mergeAndDeduplicate(wmItems, convItems) {
-      const convUrls = new Set(convItems.map(c => c.url).filter(Boolean));
-      const seen = new Set();
-      const seenInteraction = new Set();
-      const result = [];
-
-      const normalizeUrl = (url) => (url || '').replace(/\/$/, '');
-      const interactionKey = (item) => {
-        const author = normalizeUrl(item.author?.url);
-        const type = item['wm-property'] || '';
-        const target = normalizeUrl(item['wm-target']);
-        return `${author}|${type}|${target}`;
-      };
-
-      for (const item of convItems) {
-        const key = item['wm-id'] || item.url;
-        const iKey = interactionKey(item);
-        if (key && !seen.has(key) && !seenInteraction.has(iKey)) {
-          seen.add(key);
-          seenInteraction.add(iKey);
-          result.push(item);
-        }
-      }
-
-      for (const item of wmItems) {
-        const wmKey = item['wm-id'];
-        if (seen.has(wmKey)) continue;
-        if (item.url && convUrls.has(item.url)) continue;
-
-        const iKey = interactionKey(item);
-        if (seenInteraction.has(iKey)) continue;
-
-        if (!item.platform) {
-          const detected = this.detectPlatform(item);
-          if (detected) item.platform = detected;
-        }
-
-        seen.add(wmKey);
-        seenInteraction.add(iKey);
-        result.push(item);
-      }
-
-      return result;
     },
 
     formatDate(dateStr) {

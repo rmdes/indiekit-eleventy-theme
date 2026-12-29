@@ -11,7 +11,7 @@ export function processWebmentions(allChildren, hasBuildTimeSection) {
 
   // Separate owner replies (threaded under parent) from regular interactions
   var ownerReplies = allChildren.filter(function (wm) { return wm.is_owner && wm.parent_url; });
-  var regularItems = allChildren.filter(function (wm) { return !wm.is_owner; });
+  var regularItems = allChildren.filter(function (wm) { return !(wm.is_owner && wm.parent_url); });
 
   let mentionsToShow;
   if (hasBuildTimeSection) {
@@ -39,12 +39,19 @@ export function processWebmentions(allChildren, hasBuildTimeSection) {
       if (li.dataset.wmUrl) renderedReplies.add(li.dataset.wmUrl);
     });
 
+    // Collect mention URLs already listed
+    var renderedMentions = new Set();
+    document.querySelectorAll('.webmention-mentions a[href]').forEach(function (a) {
+      renderedMentions.add(a.getAttribute('href'));
+    });
+
     mentionsToShow = regularItems.filter(function (wm) {
       var prop = wm['wm-property'] || 'mention-of';
       if (prop === 'in-reply-to') {
         // Skip replies whose source URL is already rendered
         return !renderedReplies.has(wm.url);
       }
+      if (prop === 'mention-of') return !renderedMentions.has(wm.url);
       // Skip likes/reposts/bookmarks whose author is already in a facepile
       var authorUrl = (wm.author && wm.author.url) || '';
       if (authorUrl && renderedAvatars.has(authorUrl + '::' + prop)) return false;
@@ -179,44 +186,6 @@ function threadOwnerReplies(ownerReplies) {
     innerDiv.appendChild(contentArea);
     replyCard.appendChild(innerDiv);
     slot.appendChild(replyCard);
-  });
-}
-
-export function enrichBuildTimeBadges(convItems) {
-  if (!convItems || !convItems.length) return;
-
-  convItems.forEach(function (item) {
-    if (!item.platform) return;
-
-    // Find matching build-time reply card: try URL match, then author URL match
-    var li = null;
-    if (item.url) {
-      li = document.querySelector('.webmention-replies li[data-wm-url="' + CSS.escape(item.url) + '"]');
-    }
-    if (!li && item.author && item.author.url) {
-      li = document.querySelector('.webmention-replies li[data-author-url="' + CSS.escape(item.author.url) + '"]');
-    }
-    if (!li) return;
-
-    // Skip cards we rendered client-side (they already have correct badges)
-    if (li.dataset.new === 'true') return;
-
-    var newPlatform = detectPlatform(item);
-    var currentPlatform = li.dataset.platform;
-    if (newPlatform === currentPlatform) return;
-
-    // Update the badge
-    li.dataset.platform = newPlatform;
-    var oldBadge = li.querySelector('.wm-provenance-badge');
-    if (oldBadge) {
-      oldBadge.replaceWith(createProvenanceBadge(newPlatform));
-    }
-
-    // Update reply button platform
-    var replyBtn = li.querySelector('.wm-reply-btn');
-    if (replyBtn) {
-      replyBtn.dataset.platform = newPlatform;
-    }
   });
 }
 
