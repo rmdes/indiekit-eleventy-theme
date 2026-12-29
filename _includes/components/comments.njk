@@ -4,8 +4,7 @@
 
 <is-land on:visible>
 <section class="comments mt-8 pt-8 border-t border-border" id="comments"
-         x-data="commentsSection('{{ absoluteUrl }}')"
-         x-init="init()">
+         x-data="commentsSection('{{ absoluteUrl }}')">
 
   <details class="group" x-bind:open="comments.length > 0 || showForm">
     <summary class="flex items-center justify-between cursor-pointer list-none [&::-webkit-details-marker]:hidden" @click="showForm = true">

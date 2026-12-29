@@ -15,7 +15,7 @@ permalink: /interactions/
 </noscript>
 
 {# Tab navigation for Outbound/Inbound #}
-<div x-data="interactionsApp()" x-init="init()">
+<div x-data="interactionsApp()">
   {# Tab buttons #}
   <div class="flex border-b border-border mb-6" role="tablist" aria-label="Interaction direction">
     <button
@@ -358,7 +358,7 @@ function interactionsApp() {
     filterType: 'all',
     currentPage: 1,
     displayPerPage: 20,
-    fetchPerPage: 1000,
+    fetchPerPage: 10000, // all at once: each request takes as long as the data
     refreshInterval: null,
 
     get likes() {
