@@ -1,0 +1,17 @@
+{# A top list with bars: `topTitle`, and `topItems` as [{ name, slug?, count }], most first #}
+{% if topItems.length %}
+<section class="stats-card">
+  <h2 class="text-lg font-semibold text-heading mb-4">{{ topTitle }}</h2>
+  <ol class="space-y-3">
+    {% for item in topItems %}
+    <li class="text-sm">
+      <div class="flex justify-between gap-3">
+        <span class="truncate">{% if item.slug and (collections.categories | hasCategory(item.slug)) %}<a href="/categories/{{ item.slug }}/" class="text-link hover:underline">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</span>
+        <span class="font-mono text-fg-muted">{{ item.count }}</span>
+      </div>
+      <div class="stats-bar" style="width: {{ (item.count / topItems[0].count * 100) | round(1) }}%"></div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}

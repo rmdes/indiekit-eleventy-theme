@@ -737,6 +737,76 @@ is-land {
   @apply text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 no-underline transition-colors py-2 inline-flex items-center gap-1;
 }
 
+/* Stats pages. One colour per post type, as on the listing pages. */
+.stats {
+  --stats-notes: #0d9488;
+  --stats-articles: #4f46e5;
+  --stats-photos: #9333ea;
+  --stats-bookmarks: #d97706;
+  --stats-likes: #dc2626;
+  --stats-replies: #0284c7;
+  --stats-reposts: #16a34a;
+  --stats-color: rgb(var(--c-accent-500));
+}
+.dark .stats {
+  --stats-notes: #2dd4bf;
+  --stats-articles: #818cf8;
+  --stats-photos: #c084fc;
+  --stats-bookmarks: #fbbf24;
+  --stats-likes: #f87171;
+  --stats-replies: #38bdf8;
+  --stats-reposts: #4ade80;
+}
+/* Uncharted gives out colours by position: the order of TYPES in lib/stats.mjs */
+.stats .chart {
+  --chart-color-1: var(--stats-notes);
+  --chart-color-2: var(--stats-articles);
+  --chart-color-3: var(--stats-photos);
+  --chart-color-4: var(--stats-bookmarks);
+  --chart-color-5: var(--stats-likes);
+  --chart-color-6: var(--stats-replies);
+  --chart-color-7: var(--stats-reposts);
+}
+.stats.stats-single .chart,
+.stats .stats-single .chart {
+  --chart-color-1: var(--stats-color);
+}
+/* Twelve columns on a phone: narrower, with upright labels, instead of scrolling */
+@media (max-width: 640px) {
+  .stats .chart-stacked-column {
+    --chart-column-width: 0;
+  }
+  .stats .chart-stacked-column :is(.chart-columns, .column-labels) {
+    gap: 3px;
+    padding-inline: 3px;
+  }
+  .stats .column-labels:has(.column-label:nth-child(8)) .column-label {
+    writing-mode: vertical-rl;
+    overflow: visible;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+  }
+}
+.stats-card {
+  @apply p-4 sm:p-5 rounded-lg bg-surface-50 dark:bg-surface-800 border border-border shadow-sm min-w-0;
+}
+.stats-bar {
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--stats-color);
+}
+.stats-links {
+  @apply grid grid-cols-2 sm:grid-cols-4 gap-3;
+}
+.stats-links li {
+  @apply flex justify-between gap-2 px-4 py-3 rounded-lg border border-border text-sm;
+}
+.stats-links a {
+  @apply text-link hover:underline;
+}
+
 /* ==== Utilities ==== */
 
 @tailwind utilities source(none);

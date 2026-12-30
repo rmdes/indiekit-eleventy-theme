@@ -30,6 +30,8 @@ import matter from "gray-matter";
 import { generateMarkdownForAgents } from "./lib/markdown-agents.mjs";
 import { responsesTo } from "./lib/responses.js";
 import { renderPostGraph } from "./lib/post-graph.mjs";
+import { computeStats } from "./lib/stats.mjs";
+import uncharted from "eleventy-plugin-uncharted";
 import { createHash, createHmac, randomUUID } from "crypto";
 import { createRequire } from "module";
 import { execFileSync } from "child_process";
@@ -390,6 +392,11 @@ export default function (eleventyConfig) {
 
   // Post graph — GitHub-style contribution grid for posting frequency
   eleventyConfig.addShortcode("postGraph", renderPostGraph);
+
+  // Charts for the /stats/ pages, drawn as HTML and CSS. base.njk links the
+  // stylesheet: the plugin's own way relies on `page` inside a transform, which
+  // Eleventy mixes up between pages rendered at the same time (#3183).
+  eleventyConfig.addPlugin(uncharted, { injectCss: false });
 
   // JSON encode filter for JSON feed
   eleventyConfig.addFilter("jsonEncode", (value) => {
@@ -976,6 +983,7 @@ export default function (eleventyConfig) {
     "node_modules/@zachleat/table-saw/table-saw.js": "js/table-saw.js",
     "node_modules/@11ty/is-land/is-land.js": "js/is-land.js",
     "node_modules/@zachleat/filter-container/filter-container.js": "js/filter-container.js",
+    "node_modules/eleventy-plugin-uncharted/css/uncharted.css": "css/uncharted.css",
   });
 
   // Copy Inter font files (latin + latin-ext subsets, woff2 only for modern browsers)
@@ -1385,6 +1393,18 @@ export default function (eleventyConfig) {
   // For layouts, which see a page's data rather than a collection item
   eleventyConfig.addFilter("isListed", isListed);
 
+  // Numbers for the /stats/ pages, counted once per build. Each is a list to
+  // paginate over; all are empty on a site with too few posts.
+  let stats;
+  eleventyConfig.on("eleventy.before", () => { stats = undefined; });
+  const getStats = (collectionApi) => (stats ??= computeStats(
+    collectionApi.getFilteredByGlob("content/**/*.md").filter(isPublished),
+    { today: new Date(), siteUrl },
+  ) ?? { years: [], types: [] });
+  eleventyConfig.addCollection("statsOverview", (api) => [getStats(api).overview].filter(Boolean));
+  eleventyConfig.addCollection("statsYears", (api) => getStats(api).years);
+  eleventyConfig.addCollection("statsTypes", (api) => getStats(api).types);
+
   // Hidden posts still get a page, so the sitemap, which is built from the
   // output folder, needs to be told which ones to leave out.
   const hiddenUrls = new Set();
@@ -1526,6 +1546,11 @@ export default function (eleventyConfig) {
     for (const c of kept) categorySlugsInUse.add(c.slug);
     return kept;
   });
+
+  // Does this category have a listing page? Rare ones are gated out. (urlExists
+  // cannot tell: collections.all holds only the first of the paginated pages.)
+  eleventyConfig.addFilter("hasCategory", (categories, slug) =>
+    (categories ?? []).some((category) => category.slug === slug));
 
   eleventyConfig.addCollection("categoryFeeds", function (collectionApi) {
     const cfg = readCategoryConfig(categoryConfigPath);
