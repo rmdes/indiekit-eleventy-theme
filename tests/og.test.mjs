@@ -8,7 +8,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   computeHash,
@@ -26,6 +28,7 @@ import {
   stripMarkdown,
   truncate,
   extractFirstParagraph,
+  generateOgImages,
 } from "../lib/og.js";
 
 // --- computeHash: the cache-key contract ---
@@ -364,4 +367,18 @@ test("ogSlugFromUrl falls back to the last segment for non-dated URLs", () => {
   assert.equal(ogSlugFromUrl("/"), "");
   assert.equal(ogSlugFromUrl(""), "");
   assert.equal(ogSlugFromUrl(undefined), "");
+});
+
+// The rest of this file never draws: a font package that drops a file the
+// drawing needs only shows in the log of a build, which goes on without images.
+test("a card is drawn for a post", async () => {
+  const root = mkdtempSync(join(tmpdir(), "og-"));
+  mkdirSync(join(root, "content", "notes"), { recursive: true });
+  writeFileSync(join(root, "content", "notes", "2026-12-01-hello.md"), "---\ndate: 2026-12-01T10:00:00Z\n---\nHello looms\n");
+  await generateOgImages(join(root, "content"), join(root, "cache"), { siteName: "Test" }, 10);
+  const files = readdirSync(join(root, "cache", "og"));
+  assert.ok(files.includes("default.png"), String(files));
+  const [card] = files.filter((file) => file.endsWith(".png") && file !== "default.png");
+  assert.ok(card, String(files));
+  assert.equal(readFileSync(join(root, "cache", "og", card)).toString("latin1", 1, 4), "PNG");
 });
