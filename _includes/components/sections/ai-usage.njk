@@ -50,9 +50,9 @@
     {# Post graph — AI-involved posts highlighted #}
     {% if aiPostsList and aiPostsList.length %}
     <h3 class="text-lg font-semibold text-heading mb-3">AI-Involved Posts Over Time</h3>
-    <p class="text-sm text-fg-muted mb-4">Highlighted days had posts with AI involvement (level 1+). Empty boxes represent days with no AI-involved posts.</p>
+    <p class="text-sm text-fg-muted mb-4">Coloured days had posts with AI involvement (level 1+), in a stronger shade when there were more. Empty boxes represent days with no AI-involved posts.</p>
     {% set graphLimit = sectionConfig.limit or 1 %}
-    {% postGraph aiPostsList, { prefix: "ai-section", limit: graphLimit, boxColorDark: "#44403c", highlightColorLight: "#d97706", highlightColorDark: "#fbbf24" } %}
+    {% postGraph aiPostsList, { prefix: "ai-section", limit: graphLimit, boxColorDark: "#44403c" } %}
     {% endif %}
   </div>
 

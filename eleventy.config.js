@@ -29,6 +29,7 @@ import { embedInfo } from "./lib/embed-providers.mjs";
 import matter from "gray-matter";
 import { generateMarkdownForAgents } from "./lib/markdown-agents.mjs";
 import { responsesTo } from "./lib/responses.js";
+import { renderPostGraph } from "./lib/post-graph.mjs";
 import { createHash, createHmac, randomUUID } from "crypto";
 import { createRequire } from "module";
 import { execFileSync } from "child_process";
@@ -37,7 +38,6 @@ import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const esmRequire = createRequire(import.meta.url);
-const postGraph = esmRequire("@rknightuk/eleventy-plugin-post-graph");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const siteUrl = process.env.SITE_URL || "https://example.com";
@@ -389,19 +389,7 @@ export default function (eleventyConfig) {
   });
 
   // Post graph — GitHub-style contribution grid for posting frequency
-  eleventyConfig.addPlugin(postGraph, {
-    sort: "desc",
-    limit: 2,
-    dayBoxTitle: true,
-    selectorLight: ":root",
-    selectorDark: ".dark",
-    boxColorLight: "#e7e5e4",      // surface-200 (warm stone)
-    highlightColorLight: "#d97706", // amber-600 (accent)
-    textColorLight: "#1c1917",      // surface-900
-    boxColorDark: "#292524",        // surface-800
-    highlightColorDark: "#fbbf24",  // amber-400
-    textColorDark: "#fafaf9",       // surface-50
-  });
+  eleventyConfig.addShortcode("postGraph", renderPostGraph);
 
   // JSON encode filter for JSON feed
   eleventyConfig.addFilter("jsonEncode", (value) => {
