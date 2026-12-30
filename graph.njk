@@ -8,7 +8,7 @@ withSidebar: true
 <h1 class="text-2xl sm:text-3xl font-bold text-heading mb-6">Posting Activity</h1>
 
 <p class="text-fg-muted mb-8">
-  A contribution-style graph showing posting frequency across all years.
+  A contribution-style graph showing posting frequency across all years.{% if collections.statsOverview.length %} More in the <a href="/stats/" class="text-link hover:underline">stats</a>.{% endif %}
 </p>
 
 {% if collections.posts and collections.posts.length %}

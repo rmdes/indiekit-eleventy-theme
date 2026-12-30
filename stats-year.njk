@@ -1,0 +1,20 @@
+<div class="stats">
+  <p class="text-sm mb-2"><a href="/stats/" class="text-link hover:underline">All stats</a></p>
+  <h1 class="text-2xl sm:text-3xl font-bold text-heading mb-2">{{ stats.year }}</h1>
+  <p class="text-fg-muted mb-8">
+    {{ stats.total }} posts{% if stats.change %},
+    {% if stats.change.difference > 0 %}{{ stats.change.difference }} more than{% elif stats.change.difference < 0 %}{{ -stats.change.difference }} fewer than{% else %}as many as{% endif %}
+    {% if stats.change.partial %}in the same period of {{ stats.change.year }}{% else %}in {{ stats.change.year }}{% endif %}{% endif %}.
+    The busiest day was <time datetime="{{ stats.busiestDay.date }}">{{ stats.busiestDay.date | dateDisplay }}</time> ({{ stats.busiestDay.count }}),
+    the busiest month {{ monthNames[stats.busiestMonth.month] }} ({{ stats.busiestMonth.count }}).
+  </p>
+
+  {% postGraph stats.posts, { only: [stats.year] } %}
+  <div class="stats-card my-8">{% chart "stats-months" %}</div>
+  {% set topTitle = "Top categories" %}{% set topItems = stats.categories %}{% include "components/stats-top.njk" %}
+
+  <nav class="flex justify-between mt-8" aria-label="Other years">
+    <span>{% if stats.previous %}<a href="/stats/{{ stats.previous }}/" class="text-link hover:underline">← {{ stats.previous }}</a>{% endif %}</span>
+    <span>{% if stats.next %}<a href="/stats/{{ stats.next }}/" class="text-link hover:underline">{{ stats.next }} →</a>{% endif %}</span>
+  </nav>
+</div>

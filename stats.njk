@@ -1,0 +1,32 @@
+<div class="stats">
+  <h1 class="text-2xl sm:text-3xl font-bold text-heading mb-2">Stats</h1>
+  <p class="text-fg-muted mb-8">What gets published here, and when. See also the <a href="/graph/" class="text-link hover:underline">day-by-day activity</a>{% set aiUrl = site.features.aiTransparencyUrl or "/ai" %}{% if site.features.aiTransparency and (collections.all | urlExists(aiUrl)) %} and the <a href="{{ aiUrl }}" class="text-link hover:underline">use of AI</a>{% endif %}.</p>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+    {% set numberValue = stats.total %}{% set numberLabel = "posts" %}{% include "components/stats-number.njk" %}
+    {% set numberValue = stats.yearsActive %}{% set numberLabel = "years with posts" %}{% include "components/stats-number.njk" %}
+    {% set numberValue = stats.activeDays %}{% set numberLabel = "days with a post" %}{% include "components/stats-number.njk" %}
+    {% set numberValue = stats.longestStreak %}{% set numberLabel = "days in a row, at most" %}{% include "components/stats-number.njk" %}
+  </div>
+
+  <div class="stats-card mb-8">{% chart "stats-years" %}</div>
+  <div class="grid md:grid-cols-2 gap-8 mb-8">
+    <div class="stats-card">{% chart "stats-types" %}</div>
+    <div class="stats-card stats-single">{% chart "stats-weekdays" %}</div>
+    {% set topTitle = "Top categories" %}{% set topItems = stats.categories %}{% include "components/stats-top.njk" %}
+    {% set topTitle = "Sites linked to most" %}{% set topItems = stats.sites %}{% include "components/stats-top.njk" %}
+  </div>
+
+  <h2 class="text-xl font-bold text-heading mb-4">By type</h2>
+  <ul class="stats-links mb-8">
+    {% for type in stats.types %}{% if type.count %}
+    <li>{% if type.hasPage %}<a href="/stats/{{ type.key }}/">{{ type.label }}</a>{% else %}<span>{{ type.label }}</span>{% endif %} <span class="font-mono text-fg-muted">{{ type.count }}</span></li>
+    {% endif %}{% endfor %}
+  </ul>
+  <h2 class="text-xl font-bold text-heading mb-4">By year</h2>
+  <ul class="stats-links">
+    {% for item in stats.years %}
+    <li>{% if item.hasPage %}<a href="/stats/{{ item.year }}/">{{ item.year }}</a>{% else %}<span>{{ item.year }}</span>{% endif %} <span class="font-mono text-fg-muted">{{ item.count }}</span></li>
+    {% endfor %}
+  </ul>
+</div>

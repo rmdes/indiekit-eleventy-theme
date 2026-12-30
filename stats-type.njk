@@ -1,0 +1,16 @@
+<div class="stats stats-single" style="--stats-color: var(--stats-{{ stats.key }})">
+  <p class="text-sm mb-2"><a href="/stats/" class="text-link hover:underline">All stats</a></p>
+  <h1 class="text-2xl sm:text-3xl font-bold text-heading mb-2">{{ stats.label }}</h1>
+  <p class="text-fg-muted mb-8">
+    {{ stats.total }} in total, from the <a href="{{ stats.first.url }}" class="text-link hover:underline">first on {{ stats.first.date | dateDisplay }}</a>
+    to the <a href="{{ stats.latest.url }}" class="text-link hover:underline">latest on {{ stats.latest.date | dateDisplay }}</a>.
+    {% if collections.all | urlExists("/" + stats.key + "/") %}<a href="/{{ stats.key }}/" class="text-link hover:underline">See them all</a>.{% endif %}
+  </p>
+
+  <div class="stats-card mb-8">{% chart "stats-years" %}</div>
+  {% postGraph stats.posts %}
+  <div class="grid md:grid-cols-2 gap-8 mt-8">
+    {% set topTitle = "Top categories" %}{% set topItems = stats.categories %}{% include "components/stats-top.njk" %}
+    {% set topTitle = "Sites linked to most" %}{% set topItems = stats.sites %}{% include "components/stats-top.njk" %}
+  </div>
+</div>

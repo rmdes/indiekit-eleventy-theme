@@ -405,6 +405,7 @@ Page templates in the root directory:
 | `blogroll.njk` | `/blogroll/` | Blogroll page (client-side data fetch) |
 | `podroll.njk` | `/podroll/` | Podroll (podcast episodes) page |
 | `news.njk` | `/news/` | IndieNews submissions page |
+| `stats.njk`, `stats-year.njk`, `stats-type.njk` | `/stats/`, `/stats/<year>/`, `/stats/<type>/` | Publishing stats. Numbers come from `lib/stats.mjs`, chart settings from `lib/stats-charts.mjs`. Not built below 10 posts |
 | `search.njk` | `/search/` | Pagefind search UI |
 | `feed.njk` | `/feed.xml` | RSS 2.0 feed |
 | `feed-json.njk` | `/feed.json` | JSON Feed 1.1 |
