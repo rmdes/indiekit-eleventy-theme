@@ -1382,6 +1382,19 @@ export default function (eleventyConfig) {
   // Helper: exclude drafts from collections
   // Drafts, plus Micropub `visibility: unlisted|private` — see lib/visibility.mjs.
   const isPublished = (item) => isListed(item.data);
+  // For layouts, which see a page's data rather than a collection item
+  eleventyConfig.addFilter("isListed", isListed);
+
+  // Hidden posts still get a page, so the sitemap, which is built from the
+  // output folder, needs to be told which ones to leave out.
+  const hiddenUrls = new Set();
+  eleventyConfig.addCollection("hiddenUrls", (collectionApi) => {
+    hiddenUrls.clear();
+    for (const item of collectionApi.getAll()) {
+      if (item.url && !isPublished(item)) hiddenUrls.add(item.url);
+    }
+    return [];
+  });
 
   // Collections for different post types
   // Note: content path is content/ due to symlink structure
@@ -1847,7 +1860,7 @@ export default function (eleventyConfig) {
           return entries;
         };
         const allUrls = walkHtml(sitemapOutputDir)
-          .filter((url) => !excludePatterns.some((p) => p.test(url)))
+          .filter((url) => !hiddenUrls.has(url) && !excludePatterns.some((p) => p.test(url)))
           .sort();
         const xmlLines = [
           '<?xml version="1.0" encoding="UTF-8"?>',

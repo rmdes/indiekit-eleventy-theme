@@ -214,3 +214,21 @@ test("buildLlmsTxt omits the About link when hasAbout=false", () => {
   assert.match(out, /## More/);
   assert.match(out, /\/articles\//);
 });
+
+test("generateMarkdownForAgents skips drafts, unlisted and private posts", () => {
+  const writes = {};
+  const io = {
+    readFileSync: (p) => `---\ntitle: T\ndate: 2026-06-06\n${p.match(/(draft|unlisted|private|public)\.md$/)[1] === "draft" ? "draft: true" : `visibility: ${p.match(/(\w+)\.md$/)[1]}`}\n---\nBody`,
+    writeFileSync: (p, c) => { writes[p.replace(/\\/g, "/")] = c; },
+    mkdirSync: () => {},
+  };
+  const results = ["draft", "unlisted", "private", "public"].map((name) => ({
+    url: `/notes/2026/06/06/${name}/`,
+    inputPath: `./content/notes/2026-06-06-${name}.md`,
+    outputPath: `/out/notes/2026/06/06/${name}/index.html`,
+  }));
+  const { mdCount } = generateMarkdownForAgents({ results, outputDir: "/out", env: { SITE_URL: "https://c.org" }, io });
+  assert.equal(mdCount, 1);
+  assert.ok(writes["/out/notes/2026/06/06/public/index.md"]);
+  assert.doesNotMatch(writes["/out/llms.txt"], /draft|unlisted|private/);
+});
