@@ -199,6 +199,16 @@ eleventyImport:
         </div>
         <p class="text-fg-muted mt-2">Content graph visualization</p>
       </li>
+      {% if collections.statsOverview.length %}
+      <li class="h-entry post-card">
+        <div class="post-header">
+          <h3 class="text-xl font-semibold">
+            <a href="/stats/" class="p-name u-url text-heading hover:text-link">/stats</a>
+          </h3>
+        </div>
+        <p class="text-fg-muted mt-2">What gets published here, and when</p>
+      </li>
+      {% endif %}
       <li class="h-entry post-card">
         <div class="post-header">
           <h3 class="text-xl font-semibold">
