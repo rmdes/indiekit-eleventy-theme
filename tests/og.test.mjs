@@ -337,6 +337,9 @@ test("URL-derived and path-derived slugs agree for the same post", () => {
     ["/articles/2026/08/29/trump-successor-election/",
      "/app/data/content/articles/2026-08-29-trump-successor-election.md"],
     ["/notes/2026/09/02/4414d/", "/app/data/content/notes/2026-09-02-4414d.md"],
+    // Saved in dated folders, since October 2026
+    ["/notes/2026/12/29/c5c3e/", "/app/data/content/notes/2026/12/29/c5c3e.md"],
+    ["/articles/2026/12/29/2026-in-review/", "/app/data/content/articles/2026/12/29/2026-in-review.md"],
   ];
   for (const [url, path] of cases) {
     assert.equal(ogSlugFromUrl(url), toOgSlug(path), `${url} vs ${path}`);
