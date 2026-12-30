@@ -18,7 +18,7 @@
     "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
     "@11ty/is-land": "^5.0.1",
     "@alpinejs/collapse": "^3.15.8",
-    "@fontsource/inter": "^6.0.0",
+    "@fontsource/inter": "^5.3.2",
     "@quasibit/eleventy-plugin-sitemap": "^2.2.0",
     "@resvg/resvg-js": "^2.6.2",
     "@rknightuk/eleventy-plugin-post-graph": "^1.0.8",
