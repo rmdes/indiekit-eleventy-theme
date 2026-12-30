@@ -73,8 +73,8 @@ withSidebar: true
 
     {# Post graph showing AI posts (highlighted) on the full year grid #}
     <h3 class="text-lg font-semibold text-heading mb-3">AI-Involved Posts Over Time</h3>
-    <p class="text-sm text-fg-muted mb-4">Highlighted days had posts with AI involvement (level 1+). Empty boxes represent days with no AI-involved posts.</p>
-    {% postGraph aiPostsList, { prefix: "ai", highlightColorLight: "#d97706", highlightColorDark: "#fbbf24" } %}
+    <p class="text-sm text-fg-muted mb-4">Coloured days had posts with AI involvement (level 1+), in a stronger shade when there were more. Empty boxes represent days with no AI-involved posts.</p>
+    {% postGraph aiPostsList, { prefix: "ai" } %}
   </section>
   {% endif %}
 

@@ -16,8 +16,8 @@ test("a year has one square per day, leap years included", () => {
 
 test("1 January and 31 December land on the first and last square", () => {
   const html = renderPostGraph([at(2024, 0, 1), at(2024, 11, 31, 23)]);
-  assert.match(html, /title="Jan 1, 2024"/);
-  assert.match(html, /title="Dec 31, 2024"><\/div><\/div><\/div>$/);
+  assert.match(html, /title="Jan 1, 2024: 1 post"/);
+  assert.match(html, /title="Dec 31, 2024: 1 post"><\/div><\/div><\/div>$/);
 });
 
 test("the first week is padded so that rows start on Monday", () => {
@@ -35,6 +35,19 @@ test("limit, only and newest first", () => {
 
 test("a prefix keeps two graphs on one page apart", () => {
   const html = renderPostGraph([at(2026, 0, 1)], { prefix: "ai", noLabels: true });
-  assert.match(html, /class="ai-epg__box ai-epg__hasPost"/);
+  assert.match(html, /class="ai-epg__box ai-epg__level1"/);
   assert.doesNotMatch(html, /[^-]epg__|__year">/);
+});
+
+test("busier days get a stronger shade, on one scale for the whole graph", () => {
+  // Days with 1, 2, 3 and 9 posts, spread over two years
+  const days = [[2025, 1, 1], [2025, 2, 2], [2026, 1, 3], [2026, 2, 9]];
+  const html = renderPostGraph(days.flatMap(([year, month, n]) => Array(n).fill(at(year, month, 1))));
+  const levels = [...html.matchAll(/level(\d)" title="[^:]+: (\d+) post/g)].map((m) => `${m[2]}:${m[1]}`).sort();
+  assert.deepEqual(levels, ["1:1", "2:2", "3:3", "9:4"]);
+});
+
+test("when every day has the same number of posts, all get the lightest shade", () => {
+  const html = renderPostGraph([at(2026, 1, 1), at(2026, 1, 2), at(2026, 1, 3)]);
+  assert.equal(count(html, 'epg__level1" title'), 3);
 });

@@ -50,7 +50,7 @@
   {# Compact post-graph — current year only, AI posts highlighted #}
   {% if aiPostsList and aiPostsList.length %}
   <div class="text-[10px] text-fg-muted mb-2">AI-involved posts this year</div>
-  {% postGraph aiPostsList, { prefix: "ai-widget", limit: 1, noLabels: true, boxColorDark: "#44403c", highlightColorLight: "#d97706", highlightColorDark: "#fbbf24" } %}
+  {% postGraph aiPostsList, { prefix: "ai-widget", limit: 1, noLabels: true, boxColorDark: "#44403c" } %}
   {% endif %}
 
   {% set aiUrl = site.features.aiTransparencyUrl or '/ai' %}
