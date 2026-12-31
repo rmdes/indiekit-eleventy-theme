@@ -356,7 +356,7 @@ function blogrollApp() {
 
       try {
         const [blogsRes, catsRes, statusRes] = await Promise.all([
-          fetch('/blogrollapi/api/blogs?limit=200').then(r => r.json()),
+          fetch('/blogrollapi/api/blogs?limit=1000').then(r => r.json()),
           fetch('/blogrollapi/api/categories').then(r => r.json()),
           fetch('/blogrollapi/api/status').then(r => r.json())
         ]);
