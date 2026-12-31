@@ -19,7 +19,7 @@ document.addEventListener("alpine:init", () => {
 
     async init() {
       try {
-        const res = await fetch('/blogrollapi/api/blogs?sort=recent&limit=200').then(r => r.json());
+        const res = await fetch('/blogrollapi/api/blogs?sort=recent&limit=1000').then(r => r.json());
         this.allBlogs = res.items || [];
         this.buildTabs();
       } catch (err) {
