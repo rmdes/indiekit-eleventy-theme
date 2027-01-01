@@ -15,15 +15,22 @@
   {% if replyTo %}
   {# Outside the h-cite: the answer is a property of this post, not of the event #}
   {% if answer %}
-  <p class="text-sm font-medium text-heading mb-2"><data class="p-rsvp" value="{{ answer.value }}">{{ answer.label }}</data></p>
+  <p class="text-sm text-fg-muted mb-2 flex items-center gap-2">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+    </svg>
+    <span>RSVP: <data class="p-rsvp" value="{{ answer.value }}">{{ answer.label }}</data></span>
+  </p>
   {% endif %}
   <div class="u-in-reply-to h-cite">
+    {% if not answer %}
     <p class="text-sm text-fg-muted mb-2 flex items-center gap-2">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
       </svg>
-      <span>{% if answer %}RSVP to:{% else %}In reply to:{% endif %}</span>
+      <span>In reply to:</span>
     </p>
+    {% endif %}
     {% unfurl replyTo %}
     <a class="u-url text-xs text-fg-muted hover:underline break-all" href="{{ replyTo }}">
       {{ replyTo }}
