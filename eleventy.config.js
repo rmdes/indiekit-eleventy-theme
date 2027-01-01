@@ -11,6 +11,7 @@ import { minify as minifyJS } from "terser";
 import registerUnfurlShortcode, { getCachedCard, prefetchUrl } from "./lib/unfurl-shortcode.js";
 import { renderNode } from "./lib/render-composition.mjs";
 import { isListed } from "./lib/visibility.mjs";
+import { rsvpAnswer } from "./lib/rsvp.mjs";
 import { renderAvatar } from "./lib/image-shortcode.mjs";
 import { writeBuildStatus, writeBuildStatusSync } from "./lib/build-status.mjs";
 import { writeBuildHealth } from "./lib/build-health.mjs";
@@ -1392,6 +1393,9 @@ export default function (eleventyConfig) {
   const isPublished = (item) => isListed(item.data);
   // For layouts, which see a page's data rather than a collection item
   eleventyConfig.addFilter("isListed", isListed);
+
+  // { value, label } of an RSVP, or nothing for a plain reply
+  eleventyConfig.addFilter("rsvpAnswer", rsvpAnswer);
 
   // Numbers for the /stats/ pages, counted once per build. Each is a list to
   // paginate over; all are empty on a site with too few posts.

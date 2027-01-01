@@ -12,6 +12,7 @@
       {% set _bookmarkedUrl = post.data.bookmarkOf or post.data.bookmark_of %}
       {% set _repostedUrl = post.data.repostOf or post.data.repost_of %}
       {% set _replyToUrl = post.data.inReplyTo or post.data.in_reply_to %}
+      {% set _answer = post.data.rsvp | rsvpAnswer %}
 
       {% if _likedUrl %}
       <div class="flex items-start gap-2">
@@ -57,7 +58,7 @@
         <svg class="w-4 h-4 text-sky-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
         <div class="min-w-0">
           <a href="{{ post.url }}" class="text-sm text-sky-600 dark:text-sky-400 hover:underline line-clamp-1">
-            Reply to {{ _replyToUrl | replace("https://", "") | truncate(40) }}
+            {% if _answer %}{{ _answer.label }}:{% else %}Reply to{% endif %} {{ _replyToUrl | replace("https://", "") | truncate(40) }}
           </a>
           <time class="text-xs text-fg-muted block font-mono" datetime="{{ post.data.published or post.date }}">
             {{ (post.data.published or post.date) | dateDisplay }}

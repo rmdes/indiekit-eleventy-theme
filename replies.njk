@@ -56,11 +56,12 @@ permalink: "replies/{% if pagination.pageNumber > 0 %}page/{{ pagination.pageNum
           </div>
           {# Support both camelCase (Indiekit Eleventy preset) and underscore (legacy) property names #}
           {% set replyTo = post.data.inReplyTo or post.data.in_reply_to %}
+          {% set answer = post.data.rsvp | rsvpAnswer %}
           {% if replyTo %}
           {% set protocol = replyTo | protocolType %}
           {% unfurl replyTo %}
           <p class="mt-2 text-sm flex items-center gap-2 flex-wrap">
-            <span class="text-surface-600">In reply to:</span>
+            <span class="text-surface-600">{% if answer %}<data class="p-rsvp" value="{{ answer.value }}">{{ answer.label }}</data>{% else %}In reply to{% endif %}:</span>
             <a class="u-in-reply-to text-xs text-fg-muted hover:underline break-all" href="{{ replyTo }}">
               {{ replyTo | replace("https://", "") | replace("http://", "") | truncate(60) }}
             </a>

@@ -31,6 +31,7 @@ permalink: "featured/{% if pagination.pageNumber > 0 %}page/{{ pagination.pageNu
       {% set bookmarkedUrl = post.data.bookmarkOf or post.data.bookmark_of %}
       {% set repostedUrl = post.data.repostOf or post.data.repost_of %}
       {% set replyToUrl = post.data.inReplyTo or post.data.in_reply_to %}
+      {% set answer = post.data.rsvp | rsvpAnswer %}
       {% set hasPhotos = post.data.photo and post.data.photo.length %}
 
       {# Determine border color by post type #}
@@ -95,7 +96,7 @@ permalink: "featured/{% if pagination.pageNumber > 0 %}page/{{ pagination.pageNu
       {% elif replyToUrl %}
       {# ── Reply ── #}
       <div class="post-header">
-        <span class="text-xs font-medium text-rose-600 dark:text-rose-400">In reply to</span>
+        <span class="text-xs font-medium text-rose-600 dark:text-rose-400">{% if answer %}<data class="p-rsvp" value="{{ answer.value }}">{{ answer.label }}</data>{% else %}In reply to{% endif %}</span>
         <a class="u-url ml-2" href="{{ post.url }}">
           <time class="dt-published text-sm text-fg-muted font-mono" datetime="{{ post.date | isoDate }}">{{ post.date | dateDisplay }}</time>
         </a>
