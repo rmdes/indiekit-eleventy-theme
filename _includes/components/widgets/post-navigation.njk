@@ -15,6 +15,7 @@
       {% set _bookmarkedUrl = _prevPost.data.bookmarkOf or _prevPost.data.bookmark_of %}
       {% set _repostedUrl = _prevPost.data.repostOf or _prevPost.data.repost_of %}
       {% set _replyToUrl = _prevPost.data.inReplyTo or _prevPost.data.in_reply_to %}
+      {% set _answer = _prevPost.data.rsvp | rsvpAnswer %}
       <a href="{{ _prevPost.url }}" class="text-sm text-link hover:underline line-clamp-2 flex items-center gap-1.5">
         {% if _likedUrl %}
         <svg class="w-3.5 h-3.5 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -27,7 +28,7 @@
         Reposted {{ _repostedUrl | replace("https://", "") | truncate(35) }}
         {% elif _replyToUrl %}
         <svg class="w-3.5 h-3.5 text-sky-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
-        Reply to {{ _replyToUrl | replace("https://", "") | truncate(35) }}
+        {% if _answer %}{{ _answer.label }}:{% else %}Reply to{% endif %} {{ _replyToUrl | replace("https://", "") | truncate(35) }}
         {% else %}
         {{ _prevPost.data.title or _prevPost.data.name or (_prevPost.templateContent | ogDescription(50)) or "Note" }}
         {% endif %}
@@ -41,6 +42,7 @@
       {% set _bookmarkedUrl = _nextPost.data.bookmarkOf or _nextPost.data.bookmark_of %}
       {% set _repostedUrl = _nextPost.data.repostOf or _nextPost.data.repost_of %}
       {% set _replyToUrl = _nextPost.data.inReplyTo or _nextPost.data.in_reply_to %}
+      {% set _answer = _nextPost.data.rsvp | rsvpAnswer %}
       <a href="{{ _nextPost.url }}" class="text-sm text-link hover:underline line-clamp-2 flex items-center gap-1.5">
         {% if _likedUrl %}
         <svg class="w-3.5 h-3.5 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -53,7 +55,7 @@
         Reposted {{ _repostedUrl | replace("https://", "") | truncate(35) }}
         {% elif _replyToUrl %}
         <svg class="w-3.5 h-3.5 text-sky-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
-        Reply to {{ _replyToUrl | replace("https://", "") | truncate(35) }}
+        {% if _answer %}{{ _answer.label }}:{% else %}Reply to{% endif %} {{ _replyToUrl | replace("https://", "") | truncate(35) }}
         {% else %}
         {{ _nextPost.data.title or _nextPost.data.name or (_nextPost.templateContent | ogDescription(50)) or "Note" }}
         {% endif %}

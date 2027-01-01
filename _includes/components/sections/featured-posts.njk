@@ -24,6 +24,7 @@
       {% set bookmarkedUrl = post.data.bookmarkOf or post.data.bookmark_of %}
       {% set repostedUrl = post.data.repostOf or post.data.repost_of %}
       {% set replyToUrl = post.data.inReplyTo or post.data.in_reply_to %}
+      {% set answer = post.data.rsvp | rsvpAnswer %}
       {% set hasPhotos = post.data.photo and post.data.photo.length %}
 
       {# Determine border color by post type #}
@@ -143,7 +144,7 @@
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-3 text-xs text-fg-muted">
-            <span class="font-medium text-sky-600 dark:text-sky-400">In reply to</span>
+            <span class="font-medium text-sky-600 dark:text-sky-400">{% if answer %}<data class="p-rsvp" value="{{ answer.value }}">{{ answer.label }}</data>{% else %}In reply to{% endif %}</span>
             <time class="dt-published font-mono" datetime="{{ post.date | isoDate }}">
               {{ post.date | dateDisplay }}
             </time>

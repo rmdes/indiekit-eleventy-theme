@@ -8,6 +8,7 @@ withBlogSidebar: true
   {% set likedUrl = likeOf or like_of %}
   {% set replyTo = inReplyTo or in_reply_to %}
   {% set repostedUrl = repostOf or repost_of %}
+  {% set answer = rsvp | rsvpAnswer %}
 
   {# v3 identity migration: site.identity canonical; site.author.* env-var fallback retained #}
   {% set id = site.identity if site.identity else {} %}
@@ -20,7 +21,7 @@ withBlogSidebar: true
   {% else %}
   <div class="flex items-center gap-2 mb-1">
     <span class="text-sm font-medium text-fg-muted">
-      {% if replyTo %}&#8617; Reply{% elif likedUrl %}&#9829; Like{% elif repostedUrl %}&#9851; Repost{% elif bookmarkedUrl %}&#128278; Bookmark{% else %}&#9998; Note{% endif %}
+      {% if replyTo and answer %}&#128197; {{ answer.label }}{% elif replyTo %}&#8617; Reply{% elif likedUrl %}&#9829; Like{% elif repostedUrl %}&#9851; Repost{% elif bookmarkedUrl %}&#128278; Bookmark{% else %}&#9998; Note{% endif %}
     </span>
   </div>
   {% endif %}
@@ -49,7 +50,7 @@ withBlogSidebar: true
   {% set interactionUrl = bookmarkedUrl or likedUrl or replyTo or repostedUrl %}
 
   {% if bridgySummary or interactionUrl %}
-  <p class="p-summary e-bridgy-mastodon-content e-bridgy-bluesky-content hidden">{% if bookmarkedUrl %}🔖 {{ bookmarkedUrl }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% elif likedUrl %}❤️ {{ likedUrl }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% elif replyTo %}↩️ {{ replyTo }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% elif repostedUrl %}🔁 {{ repostedUrl }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% else %}{{ bridgySummary }}{% endif %}</p>
+  <p class="p-summary e-bridgy-mastodon-content e-bridgy-bluesky-content hidden">{% if bookmarkedUrl %}🔖 {{ bookmarkedUrl }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% elif likedUrl %}❤️ {{ likedUrl }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% elif replyTo %}{% if answer %}📅 {{ answer.label }}:{% else %}↩️{% endif %} {{ replyTo }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% elif repostedUrl %}🔁 {{ repostedUrl }}{% if bridgySummary %} - {{ bridgySummary }}{% endif %}{% else %}{{ bridgySummary }}{% endif %}</p>
   {% endif %}
 
   {# Render photo(s) from frontmatter for photo posts. Root-relative /media URLs are

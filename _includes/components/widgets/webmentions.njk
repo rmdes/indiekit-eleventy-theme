@@ -93,7 +93,8 @@
         <div class="min-w-0">
           <a href="{{ item.url }}" class="text-heading hover:underline block truncate">
             {% set _replyToUrl = item.data.inReplyTo or item.data.in_reply_to %}
-            Reply to {{ _replyToUrl | replace("https://", "") | truncate(30) }}
+            {% set _answer = item.data.rsvp | rsvpAnswer %}
+            {% if _answer %}{{ _answer.label }}:{% else %}Reply to{% endif %} {{ _replyToUrl | replace("https://", "") | truncate(30) }}
           </a>
         </div>
       </div>

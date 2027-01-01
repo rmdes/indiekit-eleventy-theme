@@ -17,6 +17,7 @@
     {% set _bookmarkedUrl = _prevPost.data.bookmarkOf or _prevPost.data.bookmark_of %}
     {% set _repostedUrl = _prevPost.data.repostOf or _prevPost.data.repost_of %}
     {% set _replyToUrl = _prevPost.data.inReplyTo or _prevPost.data.in_reply_to %}
+    {% set _answer = _prevPost.data.rsvp | rsvpAnswer %}
     {% if not _prevTitle %}
       {% if _likedUrl %}
         {% set _prevTitle = "Liked " + (_likedUrl | replace("https://", "") | truncate(40)) %}
@@ -25,7 +26,7 @@
       {% elif _repostedUrl %}
         {% set _prevTitle = "Reposted " + (_repostedUrl | replace("https://", "") | truncate(35)) %}
       {% elif _replyToUrl %}
-        {% set _prevTitle = "Reply to " + (_replyToUrl | replace("https://", "") | truncate(35)) %}
+        {% set _prevTitle = (_answer.label + ": " if _answer else "Reply to ") + (_replyToUrl | replace("https://", "") | truncate(35)) %}
       {% else %}
         {% set _prevTitle = (_prevPost.templateContent | ogDescription(60)) or "Note" %}
       {% endif %}
@@ -63,6 +64,7 @@
     {% set _bookmarkedUrl = _nextPost.data.bookmarkOf or _nextPost.data.bookmark_of %}
     {% set _repostedUrl = _nextPost.data.repostOf or _nextPost.data.repost_of %}
     {% set _replyToUrl = _nextPost.data.inReplyTo or _nextPost.data.in_reply_to %}
+    {% set _answer = _nextPost.data.rsvp | rsvpAnswer %}
     {% if not _nextTitle %}
       {% if _likedUrl %}
         {% set _nextTitle = "Liked " + (_likedUrl | replace("https://", "") | truncate(40)) %}
@@ -71,7 +73,7 @@
       {% elif _repostedUrl %}
         {% set _nextTitle = "Reposted " + (_repostedUrl | replace("https://", "") | truncate(35)) %}
       {% elif _replyToUrl %}
-        {% set _nextTitle = "Reply to " + (_replyToUrl | replace("https://", "") | truncate(35)) %}
+        {% set _nextTitle = (_answer.label + ": " if _answer else "Reply to ") + (_replyToUrl | replace("https://", "") | truncate(35)) %}
       {% else %}
         {% set _nextTitle = (_nextPost.templateContent | ogDescription(60)) or "Note" %}
       {% endif %}
