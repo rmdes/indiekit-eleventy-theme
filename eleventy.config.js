@@ -96,7 +96,7 @@ function resolveSiteName() {
  * to the same source the rendered page uses:
  *
  *   siteName/description  site-config identity (SITE_* env as fallback)
- *   accent                site-config branding.colors.primary — the colour the
+ *   accent                site-config branding.accentBase — the colour the
  *                         site actually renders with
  *   avatar                AUTHOR_AVATAR (env.sh), matching _data/site.js; an
  *                         empty value means no avatar, and the card drops it
@@ -114,7 +114,9 @@ function resolveOgConfig() {
     siteName: resolveSiteName(),
     description:
       identity.description || process.env.SITE_DESCRIPTION || "",
-    accent: branding.colors?.primary || branding.accentBase || "",
+    // The accent of the Branding screen. `colors.primary` is an older setting
+    // that no screen shows any more; it only counts when there is no accent.
+    accent: branding.accentBase || branding.colors?.primary || "",
     // identity.avatar is not in the site-config schema today; it is read first
     // so the card follows the admin UI automatically if the plugin adds it.
     avatar: identity.avatar || process.env.AUTHOR_AVATAR || "",
