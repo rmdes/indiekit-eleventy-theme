@@ -39,9 +39,10 @@ test("share widget on an untitled post shares just the URL", () => {
 
 // --- Theme: Tailwind's dark: styles need .dark, theme.css also follows the OS ---
 
-function initTheme({ saved = null, osDark }) {
+function initTheme({ saved = null, osDark, mode = "auto" }) {
   const script = read("_includes/layouts/base.njk").match(/<script>\s*\/\/ Apply theme immediately[\s\S]*?<\/script>/)[0]
-    .replace(/<\/?script>/g, "");
+    .replace(/<\/?script>/g, "")
+    .replace(/\{\{[^}]*branding\.mode[^}]*\}\}/, mode); // filled in by the build
   const classes = new Set();
   const classList = {
     add: (c) => classes.add(c),
@@ -82,4 +83,17 @@ test("with a saved choice a live OS change is ignored", () => {
   const page = initTheme({ saved: "dark", osDark: true });
   page.setOs(false);
   assert.deepEqual(page.classes(), ["dark"]);
+});
+
+test("Site-Config's light or dark setting wins over the OS, and a saved choice over both", () => {
+  assert.deepEqual(initTheme({ mode: "light", osDark: true }).classes(), []);
+  assert.deepEqual(initTheme({ mode: "dark", osDark: false }).classes(), ["dark"]);
+  assert.deepEqual(initTheme({ mode: "light", osDark: false, saved: "dark" }).classes(), ["dark"]);
+  assert.deepEqual(initTheme({ mode: "dark", osDark: true, saved: "light" }).classes(), ["light"]);
+});
+
+test("a site set to light stays light when the OS changes", () => {
+  const page = initTheme({ mode: "light", osDark: false });
+  page.setOs(true);
+  assert.deepEqual(page.classes(), []);
 });
