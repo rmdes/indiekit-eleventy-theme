@@ -220,7 +220,7 @@ changes against live HTML, never against the file you edited.
 - **Pattern:** Tier 2 semantic tokens (e.g., `--c-bg`, `--c-text`, `--c-accent`) replace hardcoded colors
 - **Cache invalidation:** Hash of `theme.css` included in URL query string; updates invalidate browser caches
 - **Fallback:** `css/theme.example.css` and `css/critical.example.css` when files missing (fresh containers)
-- **Two colour systems coexist in the artifact** — `branding.colors.{primary,link,focus,success,warning,danger}` (explicit hex, what the OG card generator reads via `resolveOgConfig`) and `branding.roles.*` + `accentBase`/`accentPreset`/`mode`/`surfacePreset` (the semantic-token system that renders `theme.css`). They are not redundant: `accentBase` can hold a value the site never displays (rmendes: `colors.primary` `#e2b71d` vs `accentBase` `#000000`), so read `colors.primary` for anything that must match what a visitor sees.
+- **Old colours in the artifact:** `branding.colors.{primary,link,focus,…}` are left over from an earlier version; no screen shows or changes them. What a visitor sees comes from `branding.accentBase`, `surfacePreset`, `roles.*` and `mode` (rendered into `theme.css`), and share cards follow `accentBase` too. Do not read `colors.*` for anything new.
 
 #### Navigation (header menu items)
 
@@ -490,7 +490,7 @@ passes it to og-cli as ONE JSON argument:
 |---|---|---|
 | `siteName` | site-config `identity.siteName` → `SITE_NAME` → `identity.name` | footer |
 | `description` | site-config `identity.description` → `SITE_DESCRIPTION` | subtitle of the fallback card |
-| `accent` | site-config `branding.colors.primary` → `branding.accentBase` | top bar + badge (must be 6-digit hex; anything else falls back to the neutral blue) |
+| `accent` | site-config `branding.accentBase` → `branding.colors.primary` (old) | top bar + badge (must be 6-digit hex; anything else falls back to the neutral blue) |
 | `avatar` | site-config `identity.avatar` (not in the schema yet) → `AUTHOR_AVATAR` (env.sh) | avatar; when unset/unresolvable falls back to `images/default-avatar.png`, the same neutral silhouette `_data/site.js` gives the h-card. `hide=avatar` renders none at all |
 | `hide` | `OG_CARD_HIDE` (env.sh), e.g. `"date,siteName"` | opt-out list: `badge`, `date`, `avatar`, `description`, `siteName`. Title is never hideable |
 

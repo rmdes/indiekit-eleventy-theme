@@ -1,15 +1,20 @@
-{# Categories/Tags Widget #}
-{% if categories and categories.length %}
+{# Categories widget: the most used ones, in alphabetical order. The collection
+   holds only categories that have a page (Site-Config, Categories tab). #}
+{% set topCategories = collections.categories | topCategories(30) %}
+{% if topCategories.length %}
 <is-land on:visible>
 <div class="widget">
   <h3 class="widget-title">Categories</h3>
   <div class="flex flex-wrap gap-2">
-    {% for category in categories %}
-    <a href="/categories/{{ category | slugify }}/" class="p-category hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors">
-      {{ category }}
+    {% for category in topCategories %}
+    <a href="/categories/{{ category.slug }}/" class="p-category hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors">
+      {{ category.name }}
     </a>
     {% endfor %}
   </div>
+  {% if collections.categories.length > topCategories.length %}
+  <a href="/categories/" class="text-sm text-link hover:underline mt-3 block">All categories</a>
+  {% endif %}
 </div>
 </is-land>
 {% endif %}

@@ -20,8 +20,9 @@ import { createBuildLint } from "./lib/build-lint.mjs";
 import { prunePreviewOrphans, readCurrentPreviewTokens } from "./lib/prune-preview.mjs";
 import { pruneComposedPageOrphans } from "./lib/prune-composed-pages.mjs";
 import { composedPageSlugs } from "./lib/composed-pages.mjs";
+import { selectPostTypes } from "./lib/post-type.mjs";
 import { findNoteLinks } from "./lib/note-links.mjs";
-import { buildCategoryIndex, gateCategories, readCategoryConfig, slugifyCategory } from "./lib/categories.mjs";
+import { buildCategoryIndex, gateCategories, readCategoryConfig, slugifyCategory, topCategories } from "./lib/categories.mjs";
 import { deriveDescription } from "./lib/description.mjs";
 import { formatOgSlug, ogSlugFromUrl } from "./lib/og.js";
 import { pruneCategoryOrphans } from "./lib/prune-category-pages.mjs";
@@ -95,7 +96,7 @@ function resolveSiteName() {
  * to the same source the rendered page uses:
  *
  *   siteName/description  site-config identity (SITE_* env as fallback)
- *   accent                site-config branding.colors.primary — the colour the
+ *   accent                site-config branding.accentBase — the colour the
  *                         site actually renders with
  *   avatar                AUTHOR_AVATAR (env.sh), matching _data/site.js; an
  *                         empty value means no avatar, and the card drops it
@@ -113,7 +114,9 @@ function resolveOgConfig() {
     siteName: resolveSiteName(),
     description:
       identity.description || process.env.SITE_DESCRIPTION || "",
-    accent: branding.colors?.primary || branding.accentBase || "",
+    // The accent of the Branding screen. `colors.primary` is an older setting
+    // that no screen shows any more; it only counts when there is no accent.
+    accent: branding.accentBase || branding.colors?.primary || "",
     // identity.avatar is not in the site-config schema today; it is read first
     // so the card follows the admin UI automatically if the plugin adds it.
     avatar: identity.avatar || process.env.AUTHOR_AVATAR || "",
@@ -1074,24 +1077,9 @@ export default function (eleventyConfig) {
     return array.slice(0, n);
   });
 
-  // Exclude post types from a collection by detecting type from frontmatter properties
-  // Usage: collections.posts | excludePostTypes(["reply", "like"])
-  // Supported types: reply, like, bookmark, repost, photo, article, note
-  eleventyConfig.addFilter("excludePostTypes", (posts, excludeTypes) => {
-    if (!Array.isArray(posts) || !Array.isArray(excludeTypes) || !excludeTypes.length) return posts;
-    return posts.filter((post) => {
-      const d = post.data || {};
-      let type;
-      if (d.inReplyTo || d.in_reply_to) type = "reply";
-      else if (d.likeOf || d.like_of) type = "like";
-      else if (d.bookmarkOf || d.bookmark_of) type = "bookmark";
-      else if (d.repostOf || d.repost_of) type = "repost";
-      else if (d.photo && d.photo.length) type = "photo";
-      else if (d.title) type = "article";
-      else type = "note";
-      return !excludeTypes.includes(type);
-    });
-  });
+  // Posts by type: collections.posts | selectPostTypes(include, exclude)
+  eleventyConfig.addFilter("selectPostTypes", selectPostTypes);
+  eleventyConfig.addFilter("topCategories", topCategories);
 
   // Slugify filter — delegates to the canonical slugifyCategory (lib/categories.mjs)
   // so category slugs match everywhere (one copy, not four).
@@ -1544,15 +1532,6 @@ export default function (eleventyConfig) {
     const kept = gateCategories(categoryIndex(collectionApi), { ...cfg, surface: "feed" });
     for (const c of kept) categorySlugsInUse.add(c.slug);
     return kept;
-  });
-
-  // Recent posts for sidebar
-  eleventyConfig.addCollection("recentPosts", function (collectionApi) {
-    return collectionApi
-      .getFilteredByGlob("content/**/*.md")
-      .filter(isPublished)
-      .sort((a, b) => b.date - a.date)
-      .slice(0, 5);
   });
 
   // Featured posts — curated selection via `pinned: true` frontmatter
