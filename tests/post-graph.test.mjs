@@ -31,6 +31,9 @@ test("limit, only and newest first", () => {
   assert.deepEqual(years(), [2026, 2025]);
   assert.deepEqual(years({ limit: 0 }), [2026, 2025, 2024, 2023]);
   assert.deepEqual(years({ only: ["2023", 2024] }), [2024, 2023]);
+  // Site-Config stores the years as the owner typed them
+  assert.deepEqual(years({ only: "2026, 2023" }), [2026, 2023]);
+  assert.deepEqual(years({ only: " " }), [2026, 2025]);
 });
 
 test("a prefix keeps two graphs on one page apart", () => {
