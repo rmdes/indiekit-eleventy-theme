@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { filterComposedPages, RESERVED_ROOT_SLUGS } from "../lib/composed-pages.mjs";
 
 /** Build a well-formed published v4 page entry, with optional overrides. */
@@ -65,16 +66,23 @@ test("filters a mixed batch to only the surviving entries, preserving order", ()
 
 // Phase 7 Task 6 — reserved root-template slug guard.
 
-test("RESERVED_ROOT_SLUGS protects root templates but NOT cv (composition-owned)", () => {
-  assert.ok(RESERVED_ROOT_SLUGS.has("about"), "about.njk owns /about/");
-  assert.ok(RESERVED_ROOT_SLUGS.has("blog"), "blog.njk owns /blog/");
-  assert.ok(!RESERVED_ROOT_SLUGS.has("cv"), "cv is composition-owned (page:cv) — must NOT be reserved");
+test("every address the theme builds is reserved", () => {
+  const root = new URL("../", import.meta.url);
+  const own = new Set();
+  for (const file of readdirSync(root).filter((name) => name.endsWith(".njk"))) {
+    const source = readFileSync(new URL(file, root), "utf8");
+    const permalink = source.match(/^\s*permalink:\s*["'`]?\/?([a-z0-9-]+)\//m);
+    if (permalink) own.add(permalink[1]);
+  }
+  for (const file of readdirSync(root).filter((name) => /^stats.*\.js$/.test(name))) own.add("stats");
+  assert.ok(own.size > 20, `found only ${own.size}`);
+  for (const slug of own) assert.ok(RESERVED_ROOT_SLUGS.has(slug), slug);
 });
 
-test("filterComposedPages drops a composed page colliding with a reserved root slug, keeps cv", () => {
+test("a composed page at a reserved address is dropped; /cv/ and /about/ are free", () => {
   const out = filterComposedPages(
-    [validPage("about"), validPage("cv")],
+    [validPage("stats"), validPage("cv"), validPage("about")],
     RESERVED_ROOT_SLUGS,
   );
-  assert.deepEqual(out.map((e) => e.target.route), ["/cv/"], "about dropped (root template), cv kept");
+  assert.deepEqual(out.map((e) => e.target.route), ["/cv/", "/about/"]);
 });
