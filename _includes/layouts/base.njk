@@ -179,19 +179,21 @@
   <script>
     // Apply theme immediately to prevent flash
     (function() {
-      // Mode resolution: explicit user choice in localStorage wins; otherwise
-      // follow the OS, including when it changes while the page is open.
+      // Mode resolution: the visitor's own choice in localStorage wins, then the
+      // light or dark set in Site-Config, and with "auto" the OS, including when
+      // it changes while the page is open.
       //
       // .dark is needed even when the OS is already dark: theme.css follows the
       // OS on its own, but Tailwind's dark: styles only apply under .dark.
       //
       // .light blocks theme.css's dark @media block (scoped to :root:not(.light))
       // when the user picks light on a dark OS.
+      const mode = '{{ site.branding.mode or "auto" }}';
       const osDark = window.matchMedia('(prefers-color-scheme: dark)');
       function applyTheme() {
         const saved = localStorage.getItem('theme');
         const { classList } = document.documentElement;
-        classList.toggle('dark', saved ? saved === 'dark' : osDark.matches);
+        classList.toggle('dark', saved ? saved === 'dark' : mode === 'auto' ? osDark.matches : mode === 'dark');
         classList.toggle('light', saved === 'light');
       }
       applyTheme();
@@ -496,8 +498,7 @@
     // user choice always wins over OS preference.
     function toggleTheme() {
       const root = document.documentElement;
-      const wasDark = root.classList.contains('dark') ||
-        (!root.classList.contains('light') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const wasDark = root.classList.contains('dark'); // set on load, whatever decided it
       if (wasDark) {
         root.classList.remove('dark');
         root.classList.add('light');
