@@ -101,9 +101,9 @@ textarea::placeholder {
   color: #9ca3af;
 }
 
-/* Body background — warm stone canvas */
+/* Page background: the "background" colour of Site-Config */
 body {
-  @apply bg-surface-50 dark:bg-surface-950 text-surface-900 dark:text-surface-100;
+  @apply bg-bg text-surface-900 dark:text-surface-100;
 }
 
 /* P1: Date typography — all <time> elements get monospace for technical texture */
@@ -111,31 +111,21 @@ time {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
-/* P2: Focus-visible states — keyboard-only focus rings for accessibility (WCAG 2.4.7) */
+/* Keyboard focus rings (WCAG 2.4.7), in the "focus" colour of Site-Config */
 button:focus-visible,
 [role="button"]:focus-visible,
 summary:focus-visible {
-  @apply outline-none ring-2 ring-amber-500/70 ring-offset-2 ring-offset-surface-50 rounded-sm;
-}
-
-.dark button:focus-visible,
-.dark [role="button"]:focus-visible,
-.dark summary:focus-visible {
-  @apply ring-offset-surface-900;
+  @apply outline-none ring-2 ring-focus ring-offset-2 ring-offset-bg rounded-sm;
 }
 
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  @apply outline-none ring-2 ring-amber-500/70 border-transparent;
+  @apply outline-none ring-2 ring-focus border-transparent;
 }
 
 a:focus-visible {
-  @apply outline-none ring-2 ring-amber-500/70 ring-offset-1 ring-offset-surface-50 rounded-sm;
-}
-
-.dark a:focus-visible {
-  @apply ring-offset-surface-900;
+  @apply outline-none ring-2 ring-focus ring-offset-1 ring-offset-bg rounded-sm;
 }
 
 /* Active states — subtle press feedback on buttons */
