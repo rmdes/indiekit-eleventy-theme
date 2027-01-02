@@ -20,6 +20,7 @@ import { createBuildLint } from "./lib/build-lint.mjs";
 import { prunePreviewOrphans, readCurrentPreviewTokens } from "./lib/prune-preview.mjs";
 import { pruneComposedPageOrphans } from "./lib/prune-composed-pages.mjs";
 import { composedPageSlugs } from "./lib/composed-pages.mjs";
+import { findNoteLinks } from "./lib/note-links.mjs";
 import { buildCategoryIndex, gateCategories, readCategoryConfig, slugifyCategory } from "./lib/categories.mjs";
 import { deriveDescription } from "./lib/description.mjs";
 import { formatOgSlug, ogSlugFromUrl } from "./lib/og.js";
@@ -194,6 +195,9 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("node_modules/**");
   eleventyConfig.ignores.add("CLAUDE.md");
   eleventyConfig.ignores.add("README.md");
+  // Notes for the people working on the theme, not pages of a site
+  eleventyConfig.ignores.add("PRODUCT.md");
+  eleventyConfig.ignores.add(".*/**");
 
   // Ignore Pagefind output directory
   eleventyConfig.ignores.add("pagefind");
@@ -859,40 +863,19 @@ export default function (eleventyConfig) {
     // Only process note pages (individual + listing)
     if (!outputPath.includes("/notes/")) return content;
 
-    // Match <p> tags whose content is short text + a single external <a> as the last element
-    // Pattern: <p>optional short text <a href="https://external.example">...</a></p>
-    const linkParagraphRe = /<p>([^<]{0,80})?<a\s+href="(https?:\/\/[^"]+)"[^>]*>[^<]*<\/a>\s*<\/p>/g;
-    const siteHost = new URL(siteUrl).hostname;
-    const matches = [];
-
-    let match;
-    while ((match = linkParagraphRe.exec(content)) !== null) {
-      const url = match[2];
-      try {
-        const linkHost = new URL(url).hostname;
-        // Skip same-domain links and common non-content URLs
-        if (linkHost === siteHost || linkHost.endsWith("." + siteHost)) continue;
-        matches.push({ fullMatch: match[0], url, index: match.index });
-      } catch {
-        continue;
-      }
-    }
-
-    if (matches.length === 0) return content;
+    const links = findNoteLinks(content, new URL(siteUrl).hostname);
+    if (links.length === 0) return content;
 
     // Unfurl all matched URLs in parallel (uses cache, throttles network)
-    const cards = await Promise.all(matches.map(m => prefetchUrl(m.url)));
+    const cards = await Promise.all(links.map((link) => prefetchUrl(link.url)));
 
-    // Replace in reverse order to preserve indices
+    // Insert in reverse order to preserve positions
     let result = content;
-    for (let i = matches.length - 1; i >= 0; i--) {
-      const m = matches[i];
+    for (let i = links.length - 1; i >= 0; i--) {
       const card = cards[i];
       // Skip if unfurl returned just a fallback link (no OG data)
       if (!card || !card.includes("unfurl-card")) continue;
-      // Insert the unfurl card after the paragraph
-      const insertPos = m.index + m.fullMatch.length;
-      result = result.slice(0, insertPos) + "\n" + card + "\n" + result.slice(insertPos);
+      result = result.slice(0, links[i].end) + "\n" + card + "\n" + result.slice(links[i].end);
     }
 
     return result;
