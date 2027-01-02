@@ -5,10 +5,9 @@
 #}
 
 {% set sectionConfig = section.config or {} %}
-{% set maxItems = sectionConfig.maxItems or 5 %}
+{% set maxItems = sectionConfig.maxItems or 10 %}
 {% set showSummary = sectionConfig.showSummary if sectionConfig.showSummary is defined else true %}
-{% set excludeTypes = sectionConfig.excludeTypes or [] %}
-{% set recentPosts = collections.posts | excludePostTypes(excludeTypes) | head(maxItems) %}
+{% set recentPosts = collections.posts | selectPostTypes(sectionConfig.postTypes, sectionConfig.excludeTypes) | head(maxItems) %}
 
 {% if recentPosts and recentPosts.length %}
 <section class="mb-8 sm:mb-12">

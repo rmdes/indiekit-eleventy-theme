@@ -4,7 +4,10 @@
   sections/hero.njk for the hero block type)
 #}
 
-{% set heroConfig = homepageConfig.hero or {} %}
+{% set heroConfig = section.config or {} %}
+{# The button goes where the owner says. Without an address it goes to /about/,
+   when the site has such a page. #}
+{% set ctaUrl = heroConfig.ctaUrl or ("/about/" if collections.all | urlExists("/about/")) %}
 {# v3 identity migration: site-config Identity tab is canonical; site.author.* env-var fallback retained as defense-in-depth #}
 {% set id = site.identity if site.identity else {} %}
 {% set authorName = id.name or site.author.name %}
@@ -34,10 +37,12 @@
         {{ authorBio }}
       </p>
       {% endif %}
-      {% if siteDescription %}
+      {% if siteDescription or ctaUrl %}
       <p class="text-base sm:text-lg text-fg mb-4 sm:mb-6">
         {{ siteDescription }}
-        <a href="{{ homepageConfig.hero.ctaUrl or '/about/' }}" class="text-link hover:underline font-medium">{{ homepageConfig.hero.ctaText or 'Read more' }} &rarr;</a>
+        {% if ctaUrl %}
+        <a href="{{ ctaUrl }}" class="text-link hover:underline font-medium">{{ heroConfig.ctaText or "Read more" }} &rarr;</a>
+        {% endif %}
       </p>
       {% endif %}
 
